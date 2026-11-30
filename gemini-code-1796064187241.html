@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ModuPlan — Agenda Modular</title>
+  <style>
+    :root {
+      --rosa-claro: #F2CEE2;
+      --rosa-medio: #F2ACE0;
+      --ciano: #3DBCD9;
+      --azul-claro: #ACE5F2;
+      --branco: #FFFFFF;
+      --texto-escuro: #2C3E50;
+      --texto-suave: #5D6D7E;
+      --borda-suave: #E8EEF2;
+      --fundo-suave: #F9FCFD;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--fundo-suave);
+      color: var(--texto-escuro);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ========== SIDEBAR ========== */
+    .sidebar {
+      width: 260px;
+      background-color: var(--branco);
+      border-right: 2px solid var(--azul-claro);
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--borda-suave);
+    }
+
+    .brand-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--ciano), var(--rosa-medio));
+    }
+
+    .brand h1 {
+      font-size: 1.3rem;
+      color: var(--texto-escuro);
+      letter-spacing: -0.5px;
+    }
+
+    .nav-section-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--texto-suave);
+      margin-bottom: 8px;
+      padding-left: 10px;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 11px 14px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      font-size: 0.95rem;
+      color: var(--texto-escuro);
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .nav-btn:hover {
+      background-color: var(--fundo-suave);
+    }
+
+    .nav-btn.active {
+      background-color: var(--azul-claro);
+      font-weight: 600;
+    }
+
+    .nav-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot-unificada { background-color: var(--ciano); }
+    .dot-pessoal   { background-color: var(--rosa-medio); }
+    .dot-trabalho  { background-color: var(--azul-claro); border: 1px solid var(--ciano); }
+    .dot-faculdade { background-color: var(--rosa-claro); border: 1px solid var(--rosa-medio); }
+
+    .badge-count {
+      background-color: var(--branco);
+      color: var(--texto-escuro);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--borda-suave);
+    }
+
+    /* ========== CONTEÚDO PRINCIPAL ========== */
+    .main {
+      flex: 1;
+      padding: 32px 40px;
+      max-width: 1100px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .topbar h2 {
+      font-size: 1.7rem;
+      margin-bottom: 4px;
+    }
+
+    .topbar p {
+      color: var(--texto-suave);
+      font-size: 0.92rem;
+    }
+
+    .btn-primary {
+      background-color: var(--ciano);
+      color: var(--branco);
+      border: none;
+      padding: 11px 20px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    /* ========== FILTROS ========== */
+    .filters {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      background-color: var(--branco);
+      border: 1.5px solid var(--azul-claro);
+      color: var(--texto-escuro);
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .filter-pill:hover {
+      background-color: var(--rosa-claro);
+      border-color: var(--rosa-medio);
+    }
+
+    .filter-pill.active {
+      background-color: var(--ciano);
+      border-color: var(--ciano);
+      color: var(--branco);
+      font-weight: 600;
+    }
+
+    /* ========== LISTA DE CARDS ========== */
+    .agenda-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background-color: var(--branco);
+      border-radius: 14px;
+      padding: 18px 20px;
+      border: 1px solid var(--borda-suave);
+      border-left: 6px solid var(--ciano);
+      box-shadow: 0 3px 10px rgba(44, 62, 80, 0.04);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    /* Cores por módulo na borda esquerda */
+    .card[data-modulo="Pessoal"]   { border-left-color: var(--rosa-medio); }
+    .card[data-modulo="Trabalho"]  { border-left-color: var(--azul-claro); }
+    .card[data-modulo="Faculdade"] { border-left-color: var(--rosa-claro); }
+
+    .card-content {
+      flex: 1;
+    }
+
+    .card-tags {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .tag-tarefa {
+      background-color: var(--rosa-claro);
+      color: var(--texto-escuro);
+    }
+
+    .tag-compromisso {
+      background-color: var(--azul-claro);
+      color: var(--texto-escuro);
+    }
+
+    .tag-modulo {
+      background-color: var(--fundo-suave);
+      border: 1px solid var(--borda-suave);
+      color: var(--texto-suave);
+    }
+
+    .tag-prioridade-alta {
+      background-color: var(--rosa-medio);
+      color: var(--texto-escuro);
+    }
+
+    .card-title {
+      font-size: 1.08rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .card-desc {
+      font-size: 0.9rem;
+      color: var(--texto-suave);
+      margin-bottom: 10px;
+    }
+
+    .card-meta {
+      font-size: 0.83rem;
+      color: var(--texto-escuro);
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-icon {
+      background-color: var(--fundo-suave);
+      border: 1px solid var(--borda-suave);
+      color: var(--texto-escuro);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-icon:hover {
+      background-color: var(--rosa-claro);
+    }
+
+    /* ========== MODAL ========== */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(44, 62, 80, 0.35);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal {
+      background-color: var(--branco);
+      width: 100%;
+      max-width: 460px;
+      border-radius: 16px;
+      padding: 24px;
+      border-top: 6px solid var(--ciano);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+    }
+
+    .modal h3 {
+      margin-bottom: 16px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1.5px solid var(--azul-claro);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--ciano);
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .btn-secondary {
+      background-color: var(--rosa-claro);
+      color: var(--texto-escuro);
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    @media (max-width: 768px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; border-right: none; border-bottom: 2px solid var(--azul-claro); }
+      .main { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BARRA LATERAL -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <h1>ModuPlan</h1>
+    </div>
+
+    <div>
+      <div class="nav-section-title">Visão Geral</div>
+      <ul class="nav-list">
+        <li>
+          <button class="nav-btn active" onclick="filtrarModulo('Todos', this)">
+            <span class="nav-label"><span class="dot dot-unificada"></span> Agenda Unificada</span>
+            <span class="badge-count">3</span>
+          </button>
+        </li>
+      </ul>
+    </div>
+
+    <div>
+      <div class="nav-section-title">Módulos</div>
+      <ul class="nav-list">
+        <li>
+          <button class="nav-btn" onclick="filtrarModulo('Pessoal', this)">
+            <span class="nav-label"><span class="dot dot-pessoal"></span> Pessoal</span>
+            <span class="badge-count">1</span>
+          </button>
+        </li>
+        <li>
+          <button class="nav-btn" onclick="filtrarModulo('Trabalho', this)">
+            <span class="nav-label"><span class="dot dot-trabalho"></span> Trabalho</span>
+            <span class="badge-count">1</span>
+          </button>
+        </li>
+        <li>
+          <button class="nav-btn" onclick="filtrarModulo('Faculdade', this)">
+            <span class="nav-label"><span class="dot dot-faculdade"></span> Faculdade</span>
+            <span class="badge-count">1</span>
+          </button>
+        </li>
+      </ul>
+    </div>
+  </aside>
+
+  <!-- ÁREA PRINCIPAL -->
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h2 id="titulo-modulo">Agenda Unificada</h2>
+        <p>Visualize tarefas e compromissos organizados por módulo</p>
+      </div>
+      <button class="btn-primary" onclick="abrirModal()">+ Novo Item</button>
+    </header>
+
+    <div class="filters">
+      <button class="filter-pill active" onclick="filtrarTipo('Todos', this)">Todos</button>
+      <button class="filter-pill" onclick="filtrarTipo('Tarefa', this)">Somente Tarefas</button>
+      <button class="filter-pill" onclick="filtrarTipo('Compromisso', this)">Somente Compromissos</button>
+    </div>
+
+    <section class="agenda-grid" id="lista-itens">
+      <!-- Exemplo 1: Tarefa (Faculdade) -->
+      <article class="card" data-modulo="Faculdade" data-tipo="Tarefa">
+        <div class="card-content">
+          <div class="card-tags">
+            <span class="tag tag-tarefa">Tarefa</span>
+            <span class="tag tag-modulo">Faculdade</span>
+            <span class="tag tag-prioridade-alta">Prioridade Alta</span>
+          </div>
+          <div class="card-title">Entregar trabalho final de POO</div>
+          <div class="card-desc">Finalizar documentação, classes em Python e persistência em JSON.</div>
+          <div class="card-meta">
+            <span>📅 Prazo: 10/12/2026 às 23:59</span>
+            <span>⏳ Status: Pendente</span>
+          </div>
+        </div>
+        <div class="card-actions">
+          <button class="btn-icon">Concluir</button>
+          <button class="btn-icon">Editar</button>
+          <button class="btn-icon">Excluir</button>
+        </div>
+      </article>
+
+      <!-- Exemplo 2: Compromisso (Trabalho) -->
+      <article class="card" data-modulo="Trabalho" data-tipo="Compromisso">
+        <div class="card-content">
+          <div class="card-tags">
+            <span class="tag tag-compromisso">Compromisso</span>
+            <span class="tag tag-modulo">Trabalho</span>
+          </div>
+          <div class="card-title">Reunião de alinhamento da Sprint</div>
+          <div class="card-desc">Revisão das entregas semanais com a equipe de desenvolvimento.</div>
+          <div class="card-meta">
+            <span>🕒 05/12/2026 • 14:00 - 15:00 (60 min)</span>
+            <span>📍 Local: Google Meet</span>
+          </div>
+        </div>
+        <div class="card-actions">
+          <button class="btn-icon">Editar</button>
+          <button class="btn-icon">Excluir</button>
+        </div>
+      </article>
+
+      <!-- Exemplo 3: Compromisso (Pessoal) -->
+      <article class="card" data-modulo="Pessoal" data-tipo="Compromisso">
+        <div class="card-content">
+          <div class="card-tags">
+            <span class="tag tag-compromisso">Compromisso</span>
+            <span class="tag tag-modulo">Pessoal</span>
+          </div>
+          <div class="card-title">Consulta odontológica</div>
+          <div class="card-desc">Retorno semestral de rotina.</div>
+          <div class="card-meta">
+            <span>🕒 07/12/2026 • 09:30 - 10:30 (60 min)</span>
+            <span>📍 Local: Clínica Centro</span>
+          </div>
+        </div>
+        <div class="card-actions">
+          <button class="btn-icon">Editar</button>
+          <button class="btn-icon">Excluir</button>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- MODAL DE CADASTRO -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal">
+      <h3>Novo Item na Agenda</h3>
+      <form onsubmit="event.preventDefault(); fecharModal();">
+        <div class="form-group">
+          <label>Tipo</label>
+          <select id="tipo-item">
+            <option value="Tarefa">Tarefa (tem prazo e status)</option>
+            <option value="Compromisso">Compromisso (tem início, fim e local)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Módulo</label>
+          <select>
+            <option>Pessoal</option>
+            <option>Trabalho</option>
+            <option>Faculdade</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Título</label>
+          <input type="text" placeholder="Ex: Estudar Herança e Polimorfismo" required />
+        </div>
+        <div class="form-group">
+          <label>Descrição</label>
+          <textarea rows="2" placeholder="Detalhes opcionais..."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="fecharModal()">Cancelar</button>
+          <button type="submit" class="btn-primary">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    let moduloAtual = 'Todos';
+    let tipoAtual = 'Todos';
+
+    function atualizarLista() {
+      document.querySelectorAll('.card').forEach(card => {
+        const matchModulo = moduloAtual === 'Todos' || card.dataset.modulo === moduloAtual;
+        const matchTipo = tipoAtual === 'Todos' || card.dataset.tipo === tipoAtual;
+        card.style.display = (matchModulo && matchTipo) ? 'flex' : 'none';
+      });
+    }
+
+    function filtrarModulo(modulo, btn) {
+      moduloAtual = modulo;
+      document.getElementById('titulo-modulo').textContent =
+        modulo === 'Todos' ? 'Agenda Unificada' : `Módulo: ${modulo}`;
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      atualizarLista();
+    }
+
+    function filtrarTipo(tipo, btn) {
+      tipoAtual = tipo;
+      document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      atualizarLista();
+    }
+
+    function abrirModal() { document.getElementById('modal').classList.add('open'); }
+    function fecharModal() { document.getElementById('modal').classList.remove('open'); }
+  </script>
+</body>
+</html>
