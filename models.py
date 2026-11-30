@@ -13,9 +13,6 @@ import uuid
 import json
 from pathlib import Path
 
-# ==========================================
-# EXCEÇÕES PERSONALIZADAS (Boas práticas de POO)
-# ==========================================
 class AgendaError(Exception):
     """Exceção base para erros de regra de negócio da agenda."""
     pass
@@ -36,9 +33,7 @@ class ItemNaoEncontradoError(AgendaError):
     pass
 
 
-# ==========================================
-# ABSTRAÇÃO: Classe Base Abstrata
-# ==========================================
+
 class ItemAgenda(ABC):
     def __init__(
         self,
@@ -100,7 +95,6 @@ class ItemAgenda(ABC):
             raise ValueError(f"Prioridade inválida. Use: {', '.join(permitidas)}")
         self._prioridade = valor
 
-    # Métodos abstratos que obrigam polimorfismo nas subclasses
     @property
     @abstractmethod
     def data_referencia(self) -> datetime:
@@ -122,10 +116,6 @@ class ItemAgenda(ABC):
         """Serializa o objeto para JSON (útil para APIs e templates)."""
         pass
 
-
-# ==========================================
-# HERANÇA + POLIMORFISMO: Tarefa
-# ==========================================
 class Tarefa(ItemAgenda):
     def __init__(
         self,
@@ -206,9 +196,6 @@ class Tarefa(ItemAgenda):
         }
 
 
-# ==========================================
-# HERANÇA + POLIMORFISMO: Compromisso
-# ==========================================
 class Compromisso(ItemAgenda):
     def __init__(
         self,
@@ -290,9 +277,7 @@ class Compromisso(ItemAgenda):
         }
 
 
-# ==========================================
-# COMPOSIÇÃO: Módulo
-# ==========================================
+
 class Modulo:
     def __init__(self, nome: str, cor_hex: str):
         self._nome = nome
@@ -332,9 +317,6 @@ class Modulo:
         return sorted(itens, key=lambda x: x.data_referencia)
 
 
-# ==========================================
-# AGREGAÇÃO / FACHADA: GerenciadorAgenda
-# ==========================================
 class GerenciadorAgenda:
     def __init__(self):
         # Inicializa os 3 módulos padrão com a paleta do projeto
@@ -357,7 +339,7 @@ class GerenciadorAgenda:
             raise ItemNaoEncontradoError(f"Módulo '{nome_modulo}' não encontrado.")
         return self._modulos[nome_modulo]
 
-    # CREATE
+    # CRUD aqui
     def adicionar_item(self, item: ItemAgenda):
         modulo = self._obter_modulo(item.modulo)
 
@@ -371,7 +353,6 @@ class GerenciadorAgenda:
 
         modulo.adicionar_item(item)
 
-    # READ (Individual)
     def listar_por_modulo(self, nome_modulo: str, tipo: str | None = None) -> list[ItemAgenda]:
         return self._obter_modulo(nome_modulo).listar_itens(tipo=tipo)
 
@@ -400,7 +381,6 @@ class GerenciadorAgenda:
         if "prioridade" in campos:
             item.prioridade = campos["prioridade"]
 
-        # Campos específicos por tipo (Polimorfismo / Verificação de subclasse)
         if isinstance(item, Tarefa):
             if "prazo" in campos:
                 item.prazo = campos["prazo"]
@@ -501,9 +481,7 @@ def excluir_item(self, item_id: str):
                 return
         raise ItemNaoEncontradoError(f"Item com ID '{item_id}' não encontrado.")
 
-# ==========================================
-# TESTE RÁPIDO NO TERMINAL
-# ==========================================
+
 if __name__ == "__main__":
     agenda = GerenciadorAgenda()
 
