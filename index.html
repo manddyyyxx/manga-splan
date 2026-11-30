@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" translate="no">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -225,7 +225,6 @@
       gap: 16px;
     }
 
-    /* Cores por módulo na borda esquerda */
     .card[data-modulo="Pessoal"]   { border-left-color: var(--rosa-medio); }
     .card[data-modulo="Trabalho"]  { border-left-color: var(--azul-claro); }
     .card[data-modulo="Faculdade"] { border-left-color: var(--rosa-claro); }
@@ -319,6 +318,7 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
+      z-index: 1000;
     }
 
     .modal-overlay.open {
@@ -333,6 +333,8 @@
       padding: 24px;
       border-top: 6px solid var(--ciano);
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+      max-height: 90vh;
+      overflow-y: auto;
     }
 
     .modal h3 {
@@ -404,9 +406,9 @@
       <div class="nav-section-title">Visão Geral</div>
       <ul class="nav-list">
         <li>
-          <button class="nav-btn active" onclick="filtrarModulo('Todos', this)">
+          <button type="button" class="nav-btn active" data-chave="Todos" onclick="filtrarModulo('Todos', this)">
             <span class="nav-label"><span class="dot dot-unificada"></span> Agenda Unificada</span>
-            <span class="badge-count">3</span>
+            <span class="badge-count">0</span>
           </button>
         </li>
       </ul>
@@ -416,21 +418,21 @@
       <div class="nav-section-title">Módulos</div>
       <ul class="nav-list">
         <li>
-          <button class="nav-btn" onclick="filtrarModulo('Pessoal', this)">
+          <button type="button" class="nav-btn" data-chave="Pessoal" onclick="filtrarModulo('Pessoal', this)">
             <span class="nav-label"><span class="dot dot-pessoal"></span> Pessoal</span>
-            <span class="badge-count">1</span>
+            <span class="badge-count">0</span>
           </button>
         </li>
         <li>
-          <button class="nav-btn" onclick="filtrarModulo('Trabalho', this)">
+          <button type="button" class="nav-btn" data-chave="Trabalho" onclick="filtrarModulo('Trabalho', this)">
             <span class="nav-label"><span class="dot dot-trabalho"></span> Trabalho</span>
-            <span class="badge-count">1</span>
+            <span class="badge-count">0</span>
           </button>
         </li>
         <li>
-          <button class="nav-btn" onclick="filtrarModulo('Faculdade', this)">
+          <button type="button" class="nav-btn" data-chave="Faculdade" onclick="filtrarModulo('Faculdade', this)">
             <span class="nav-label"><span class="dot dot-faculdade"></span> Faculdade</span>
-            <span class="badge-count">1</span>
+            <span class="badge-count">0</span>
           </button>
         </li>
       </ul>
@@ -444,110 +446,89 @@
         <h2 id="titulo-modulo">Agenda Unificada</h2>
         <p>Visualize tarefas e compromissos organizados por módulo</p>
       </div>
-      <button class="btn-primary" onclick="abrirModal()">+ Novo Item</button>
+      <button type="button" class="btn-primary" id="btn-novo">+ Novo Item</button>
     </header>
 
     <div class="filters">
-      <button class="filter-pill active" onclick="filtrarTipo('Todos', this)">Todos</button>
-      <button class="filter-pill" onclick="filtrarTipo('Tarefa', this)">Somente Tarefas</button>
-      <button class="filter-pill" onclick="filtrarTipo('Compromisso', this)">Somente Compromissos</button>
+      <button type="button" class="filter-pill active" onclick="filtrarTipo('Todos', this)">Todos</button>
+      <button type="button" class="filter-pill" onclick="filtrarTipo('Tarefa', this)">Somente Tarefas</button>
+      <button type="button" class="filter-pill" onclick="filtrarTipo('Compromisso', this)">Somente Compromissos</button>
     </div>
 
     <section class="agenda-grid" id="lista-itens">
-      <!-- Exemplo 1: Tarefa (Faculdade) -->
-      <article class="card" data-modulo="Faculdade" data-tipo="Tarefa">
-        <div class="card-content">
-          <div class="card-tags">
-            <span class="tag tag-tarefa">Tarefa</span>
-            <span class="tag tag-modulo">Faculdade</span>
-            <span class="tag tag-prioridade-alta">Prioridade Alta</span>
-          </div>
-          <div class="card-title">Entregar trabalho final de POO</div>
-          <div class="card-desc">Finalizar documentação, classes em Python e persistência em JSON.</div>
-          <div class="card-meta">
-            <span>📅 Prazo: 10/12/2026 às 23:59</span>
-            <span>⏳ Status: Pendente</span>
-          </div>
-        </div>
-        <div class="card-actions">
-          <button class="btn-icon">Concluir</button>
-          <button class="btn-icon">Editar</button>
-          <button class="btn-icon">Excluir</button>
-        </div>
-      </article>
-
-      <!-- Exemplo 2: Compromisso (Trabalho) -->
-      <article class="card" data-modulo="Trabalho" data-tipo="Compromisso">
-        <div class="card-content">
-          <div class="card-tags">
-            <span class="tag tag-compromisso">Compromisso</span>
-            <span class="tag tag-modulo">Trabalho</span>
-          </div>
-          <div class="card-title">Reunião de alinhamento da Sprint</div>
-          <div class="card-desc">Revisão das entregas semanais com a equipe de desenvolvimento.</div>
-          <div class="card-meta">
-            <span>🕒 05/12/2026 • 14:00 - 15:00 (60 min)</span>
-            <span>📍 Local: Google Meet</span>
-          </div>
-        </div>
-        <div class="card-actions">
-          <button class="btn-icon">Editar</button>
-          <button class="btn-icon">Excluir</button>
-        </div>
-      </article>
-
-      <!-- Exemplo 3: Compromisso (Pessoal) -->
-      <article class="card" data-modulo="Pessoal" data-tipo="Compromisso">
-        <div class="card-content">
-          <div class="card-tags">
-            <span class="tag tag-compromisso">Compromisso</span>
-            <span class="tag tag-modulo">Pessoal</span>
-          </div>
-          <div class="card-title">Consulta odontológica</div>
-          <div class="card-desc">Retorno semestral de rotina.</div>
-          <div class="card-meta">
-            <span>🕒 07/12/2026 • 09:30 - 10:30 (60 min)</span>
-            <span>📍 Local: Clínica Centro</span>
-          </div>
-        </div>
-        <div class="card-actions">
-          <button class="btn-icon">Editar</button>
-          <button class="btn-icon">Excluir</button>
-        </div>
-      </article>
+      <p style="color:#5D6D7E;">Carregando agenda...</p>
     </section>
   </main>
 
-  <!-- MODAL DE CADASTRO -->
+  <!-- MODAL DE CADASTRO / EDIÇÃO -->
   <div class="modal-overlay" id="modal">
     <div class="modal">
-      <h3>Novo Item na Agenda</h3>
-      <form onsubmit="event.preventDefault(); fecharModal();">
+      <h3 id="modal-titulo">Novo Item na Agenda</h3>
+      <form id="form-item">
+        <input type="hidden" id="item-id" />
+
         <div class="form-group">
-          <label>Tipo</label>
+          <label for="tipo-item">Tipo</label>
           <select id="tipo-item">
-            <option value="Tarefa">Tarefa (tem prazo e status)</option>
-            <option value="Compromisso">Compromisso (tem início, fim e local)</option>
+            <option value="Tarefa">Tarefa (prazo e status)</option>
+            <option value="Compromisso">Compromisso (início, fim e local)</option>
           </select>
         </div>
+
         <div class="form-group">
-          <label>Módulo</label>
-          <select>
-            <option>Pessoal</option>
-            <option>Trabalho</option>
-            <option>Faculdade</option>
+          <label for="modulo-item">Módulo</label>
+          <select id="modulo-item">
+            <option value="Pessoal">Pessoal</option>
+            <option value="Trabalho">Trabalho</option>
+            <option value="Faculdade">Faculdade</option>
           </select>
         </div>
+
         <div class="form-group">
-          <label>Título</label>
-          <input type="text" placeholder="Ex: Estudar Herança e Polimorfismo" required />
+          <label for="prioridade-item">Prioridade</label>
+          <select id="prioridade-item">
+            <option value="Baixa">Baixa</option>
+            <option value="Média" selected>Média</option>
+            <option value="Alta">Alta</option>
+          </select>
         </div>
+
         <div class="form-group">
-          <label>Descrição</label>
-          <textarea rows="2" placeholder="Detalhes opcionais..."></textarea>
+          <label for="titulo-item">Título</label>
+          <input type="text" id="titulo-item" placeholder="Ex: Entregar trabalho de POO" required />
         </div>
+
+        <div class="form-group">
+          <label for="descricao-item">Descrição</label>
+          <textarea id="descricao-item" rows="2" placeholder="Detalhes opcionais..."></textarea>
+        </div>
+
+        <!-- Campos exclusivos de Tarefa -->
+        <div id="campos-tarefa">
+          <div class="form-group">
+            <label for="prazo-item">Prazo</label>
+            <input type="datetime-local" id="prazo-item" />
+          </div>
+        </div>
+
+        <!-- Campos exclusivos de Compromisso -->
+        <div id="campos-compromisso" style="display: none;">
+          <div class="form-group">
+            <label for="inicio-item">Início</label>
+            <input type="datetime-local" id="inicio-item" />
+          </div>
+          <div class="form-group">
+            <label for="fim-item">Término</label>
+            <input type="datetime-local" id="fim-item" />
+          </div>
+          <div class="form-group">
+            <label for="local-item">Local</label>
+            <input type="text" id="local-item" placeholder="Ex: Google Meet ou Sala 204" />
+          </div>
+        </div>
+
         <div class="modal-footer">
-          <button type="button" class="btn-secondary" onclick="fecharModal()">Cancelar</button>
+          <button type="button" class="btn-secondary" id="btn-cancelar">Cancelar</button>
           <button type="submit" class="btn-primary">Salvar</button>
         </div>
       </form>
@@ -557,13 +538,84 @@
   <script>
     let moduloAtual = 'Todos';
     let tipoAtual = 'Todos';
+    let itensCache = [];
 
-    function atualizarLista() {
-      document.querySelectorAll('.card').forEach(card => {
-        const matchModulo = moduloAtual === 'Todos' || card.dataset.modulo === moduloAtual;
-        const matchTipo = tipoAtual === 'Todos' || card.dataset.tipo === tipoAtual;
-        card.style.display = (matchModulo && matchTipo) ? 'flex' : 'none';
-      });
+    function escaparHtml(texto) {
+      const div = document.createElement('div');
+      div.textContent = texto || '';
+      return div.innerHTML;
+    }
+
+    async function carregarItens() {
+      try {
+        const resp = await fetch(`/api/itens?modulo=${encodeURIComponent(moduloAtual)}&tipo=${encodeURIComponent(tipoAtual)}`);
+        const dados = await resp.json();
+        if (!resp.ok) {
+          throw new Error(dados.erro || 'Erro ao carregar agenda.');
+        }
+
+        itensCache = dados.itens || [];
+
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          const chave = btn.dataset.chave;
+          const badge = btn.querySelector('.badge-count');
+          if (badge && dados.contadores && dados.contadores[chave] !== undefined) {
+            badge.textContent = dados.contadores[chave];
+          }
+        });
+
+        renderizarLista();
+      } catch (erro) {
+        console.error(erro);
+        document.getElementById('lista-itens').innerHTML =
+          `<p style="color:#c0392b;">Erro ao comunicar com o servidor: ${escaparHtml(erro.message)}</p>`;
+      }
+    }
+
+    function renderizarLista() {
+      const container = document.getElementById('lista-itens');
+      if (itensCache.length === 0) {
+        container.innerHTML = '<p style="color:#5D6D7E;">Nenhum item cadastrado ainda. Clique em "+ Novo Item" para adicionar!</p>';
+        return;
+      }
+
+      container.innerHTML = itensCache.map(item => {
+        const isTarefa = item.tipo === 'Tarefa';
+        const tagTipo = isTarefa ? 'tag-tarefa' : 'tag-compromisso';
+        const tagPrio = item.prioridade === 'Alta'
+          ? '<span class="tag tag-prioridade-alta">Prioridade Alta</span>'
+          : '';
+
+        const meta = isTarefa
+          ? `<span>📅 Prazo: ${escaparHtml(item.prazo)}</span>
+             <span>${item.concluida ? '✅ Concluída' : (item.atrasado ? '⚠️ Atrasada' : '⏳ Pendente')}</span>`
+          : `<span>🕒 ${escaparHtml(item.data_inicio)} até ${escaparHtml(item.data_fim)} (${item.duracao_min} min)</span>
+             <span>📍 Local: ${escaparHtml(item.local)}</span>`;
+
+        const btnConcluir = isTarefa
+          ? `<button type="button" class="btn-icon" data-acao="concluir" data-id="${item.id}">${item.concluida ? 'Reabrir' : 'Concluir'}</button>`
+          : '';
+
+        return `
+          <article class="card" data-modulo="${escaparHtml(item.modulo)}" style="${item.concluida ? 'opacity: 0.65;' : ''}">
+            <div class="card-content">
+              <div class="card-tags">
+                <span class="tag ${tagTipo}">${escaparHtml(item.tipo)}</span>
+                <span class="tag tag-modulo">${escaparHtml(item.modulo)}</span>
+                ${tagPrio}
+              </div>
+              <div class="card-title" style="${item.concluida ? 'text-decoration: line-through;' : ''}">${escaparHtml(item.titulo)}</div>
+              <div class="card-desc">${escaparHtml(item.descricao)}</div>
+              <div class="card-meta">${meta}</div>
+            </div>
+            <div class="card-actions">
+              ${btnConcluir}
+              <button type="button" class="btn-icon" data-acao="editar" data-id="${item.id}">Editar</button>
+              <button type="button" class="btn-icon" data-acao="excluir" data-id="${item.id}">Excluir</button>
+            </div>
+          </article>
+        `;
+      }).join('');
     }
 
     function filtrarModulo(modulo, btn) {
@@ -572,18 +624,159 @@
         modulo === 'Todos' ? 'Agenda Unificada' : `Módulo: ${modulo}`;
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      atualizarLista();
+      carregarItens();
     }
 
     function filtrarTipo(tipo, btn) {
       tipoAtual = tipo;
       document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      atualizarLista();
+      carregarItens();
     }
 
-    function abrirModal() { document.getElementById('modal').classList.add('open'); }
-    function fecharModal() { document.getElementById('modal').classList.remove('open'); }
+    function alternarCamposTipo() {
+      const isTarefa = document.getElementById('tipo-item').value === 'Tarefa';
+      document.getElementById('campos-tarefa').style.display = isTarefa ? 'block' : 'none';
+      document.getElementById('campos-compromisso').style.display = isTarefa ? 'none' : 'block';
+
+      // Ativa "required" apenas nos campos visíveis para não travar o formulário
+      document.getElementById('prazo-item').required = isTarefa;
+      document.getElementById('inicio-item').required = !isTarefa;
+      document.getElementById('fim-item').required = !isTarefa;
+    }
+
+    function abrirModal() {
+      document.getElementById('form-item').reset();
+      document.getElementById('item-id').value = '';
+      document.getElementById('modal-titulo').textContent = 'Novo Item na Agenda';
+      document.getElementById('tipo-item').disabled = false;
+      document.getElementById('modulo-item').disabled = false;
+      if (moduloAtual !== 'Todos') {
+        document.getElementById('modulo-item').value = moduloAtual;
+      }
+      alternarCamposTipo();
+      document.getElementById('modal').classList.add('open');
+    }
+
+    function abrirEdicao(id) {
+      const item = itensCache.find(i => i.id === id);
+      if (!item) return;
+
+      document.getElementById('item-id').value = item.id;
+      document.getElementById('modal-titulo').textContent = 'Editar Item';
+      document.getElementById('tipo-item').value = item.tipo;
+      document.getElementById('tipo-item').disabled = true;
+      document.getElementById('modulo-item').value = item.modulo;
+      document.getElementById('modulo-item').disabled = true;
+      document.getElementById('prioridade-item').value = item.prioridade;
+      document.getElementById('titulo-item').value = item.titulo;
+      document.getElementById('descricao-item').value = item.descricao || '';
+
+      alternarCamposTipo();
+      if (item.tipo === 'Tarefa') {
+        document.getElementById('prazo-item').value = item.prazo_iso || '';
+      } else {
+        document.getElementById('inicio-item').value = item.data_inicio_iso || '';
+        document.getElementById('fim-item').value = item.data_fim_iso || '';
+        document.getElementById('local-item').value = item.local || '';
+      }
+      document.getElementById('modal').classList.add('open');
+    }
+
+    function fecharModal() {
+      document.getElementById('modal').classList.remove('open');
+    }
+
+    async function salvarItem(event) {
+      event.preventDefault();
+      const id = document.getElementById('item-id').value;
+      const tipo = document.getElementById('tipo-item').value;
+
+      const payload = {
+        tipo,
+        modulo: document.getElementById('modulo-item').value,
+        prioridade: document.getElementById('prioridade-item').value,
+        titulo: document.getElementById('titulo-item').value,
+        descricao: document.getElementById('descricao-item').value,
+      };
+
+      if (tipo === 'Tarefa') {
+        payload.prazo = document.getElementById('prazo-item').value;
+      } else {
+        payload.data_inicio = document.getElementById('inicio-item').value;
+        payload.data_fim = document.getElementById('fim-item').value;
+        payload.local = document.getElementById('local-item').value;
+      }
+
+      const url = id ? `/api/itens/${id}` : '/api/itens';
+      const method = id ? 'PUT' : 'POST';
+
+      try {
+        const resp = await fetch(url, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+
+        const dados = await resp.json();
+        if (!resp.ok) {
+          alert(dados.erro || 'Erro ao salvar item.');
+          return;
+        }
+
+        fecharModal();
+        await carregarItens();
+      } catch (erro) {
+        alert('Falha de conexão ao salvar: ' + erro.message);
+      }
+    }
+
+    async function alternarConclusao(id) {
+      try {
+        const resp = await fetch(`/api/itens/${id}/concluir`, { method: 'PATCH' });
+        if (!resp.ok) {
+          const dados = await resp.json();
+          alert(dados.erro || 'Erro ao concluir tarefa.');
+          return;
+        }
+        await carregarItens();
+      } catch (erro) {
+        alert('Falha de conexão: ' + erro.message);
+      }
+    }
+
+    async function excluirItem(id) {
+      if (!confirm('Deseja realmente excluir este item?')) return;
+      try {
+        const resp = await fetch(`/api/itens/${id}`, { method: 'DELETE' });
+        if (!resp.ok) {
+          const dados = await resp.json();
+          alert(dados.erro || 'Erro ao excluir item.');
+          return;
+        }
+        await carregarItens();
+      } catch (erro) {
+        alert('Falha de conexão: ' + erro.message);
+      }
+    }
+
+    // Eventos fixos (evita falhas de escopo global e tradutor automático)
+    document.getElementById('btn-novo').addEventListener('click', abrirModal);
+    document.getElementById('btn-cancelar').addEventListener('click', fecharModal);
+    document.getElementById('tipo-item').addEventListener('change', alternarCamposTipo);
+    document.getElementById('form-item').addEventListener('submit', salvarItem);
+
+    // Delegação de eventos para Concluir, Editar e Excluir
+    document.getElementById('lista-itens').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-acao]');
+      if (!btn) return;
+      const { acao, id } = btn.dataset;
+      if (acao === 'concluir') alternarConclusao(id);
+      else if (acao === 'editar') abrirEdicao(id);
+      else if (acao === 'excluir') excluirItem(id);
+    });
+
+    carregarItens();
   </script>
 </body>
 </html>
