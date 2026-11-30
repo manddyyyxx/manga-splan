@@ -10,8 +10,7 @@ from models import (
 )
 
 app = Flask(__name__)
-agenda = GerenciadorAgenda("agenda_dados.json")
-
+agenda = GerenciadorAgenda()
 
 def serializar_item(item):
     """Adiciona datas no formato ISO (datetime-local) para facilitar a edição no HTML."""
