@@ -1,0 +1,11 @@
+venv/
+.venv/
+
+__pycache__/
+*.pyc
+
+agenda_dados.json
+
+.vscode/
+.idea/
+.DS_Store
